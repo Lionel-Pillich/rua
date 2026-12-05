@@ -49,6 +49,13 @@ perception:
   overhead: {rgb_topic: /elrobot/scene_camera/image_raw, info_topic: /elrobot/scene_camera/camera_info}
   wrist: {rgb_topic: /elrobot/wrist_camera/image_raw, info_topic: /elrobot/wrist_camera/camera_info}   # must be running (pixi run elrobot-camera-wrist) before serve with --world ros; comment out to go without
 
+lidar:                # optional proximity sensor (SLAMTEC RPLIDAR C1 via rplidarc1, ROS LaserScan, or mock)
+  backend: none       # none | rplidar | ros | mock
+  port: COM6          # serial port for rplidarc1 (e.g. COM6 on Windows, /dev/ttyUSB0 on Linux)
+  baudrate: 460800
+  background: lidar/background.npz
+  stop_on_critical: true
+
 calibration:          # the targets, measured with a ruler (see README "Calibration"). Ids: ArUco 4x4 = id, AprilTag 25h9 = 100 + id
   gripper_marker: {id: 103, size: 0.0191, normal_tcp: [-0.08, -0.31, -0.95]}     # the tag on the back of the wrist camera mount; size = side of its black square.
                                               # normal_tcp: the way it faces in the tool frame, to about 10 deg (measured 2 Dec 2026): fewer wasted poses. Remove if the tag is moved

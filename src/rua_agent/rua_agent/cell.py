@@ -51,6 +51,10 @@ class Cell:
         """The scene model, one for all arms."""
         return next(iter(self.arms.values())).objects()
 
+    def lidar(self):
+        """Shared LiDAR proximity reading for the cell."""
+        return next(iter(self.arms.values())).lidar()
+
     def _point(self, ref):
         if isinstance(ref, (list, tuple, np.ndarray)):
             p = np.asarray(ref, float)

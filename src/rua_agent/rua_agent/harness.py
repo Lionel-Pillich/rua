@@ -34,6 +34,7 @@ from .arm import Arm, MoveItArm
 from .ros_client import MoveItClient, RosError
 from .assist import AssistMixin
 from .calibration import CalibMixin
+from .lidar import build_lidar_monitor
 from .plan import Plan
 from .scene import HarnessError, SceneMixin
 
@@ -92,6 +93,9 @@ class Harness(SceneMixin, CalibMixin, AssistMixin):
         self.confirm = bool(confirm)
         self._init_scene(world or os.environ.get("RUA_WORLD"))
         self._perceive()
+        self._lidar = shared._lidar if shared is not None else build_lidar_monitor(
+            self.cfg, ros_node=self.ros.node, on_stop=self._lidar_stop, cfg_dir=Path(cfg_path).parent
+        )
 
     @staticmethod
     def _resolve_cfg(name):
@@ -130,6 +134,7 @@ class Harness(SceneMixin, CalibMixin, AssistMixin):
             "named_poses": sorted(self.cfg["named_poses"]),
             "plans": sorted(self.plans),
             "notes": list(self.scene.notes),
+            "lidar": self._lidar.status() if self._lidar is not None else None,
         }
 
     def view_state(self, perceive=False, urdf=False, only_cams=None):
@@ -172,6 +177,8 @@ class Harness(SceneMixin, CalibMixin, AssistMixin):
         s = self.cfg["default_speed"] if speed is None else float(speed)
         if not 0 < s <= self.cfg["max_speed"]:
             raise HarnessError(f"speed must be in (0, {self.cfg['max_speed']}]")
+        if self._lidar is not None:
+            s = min(self.cfg["max_speed"], s * self._lidar.speed_scale())
         return s
 
     def _pose_msg(self, pos, quat):
@@ -417,6 +424,8 @@ class Harness(SceneMixin, CalibMixin, AssistMixin):
 
     def execute(self, plan_id):
         self._fresh()
+        if self._lidar is not None:
+            self._lidar.speed_scale()
         p = self._plan(plan_id)
         if p.noop:
             del self.plans[p.id]
@@ -487,6 +496,16 @@ class Harness(SceneMixin, CalibMixin, AssistMixin):
             no = "no terminal to ask at"
         if no:
             raise HarnessError(f"the operator refused this motion ({no}). Ask them why before trying again.")
+
+    def _lidar_stop(self):
+        if getattr(self.ros, "moving", None) is not None:
+            self.ros.stop()
+
+    def lidar(self):
+        """Current LiDAR proximity reading, or disabled status when no LiDAR is configured."""
+        if self._lidar is None:
+            return {"ok": False, "distance_m": None, "band": None, "speed_scale": 1.0, "age_s": None, "error": "lidar not enabled"}
+        return self._lidar.status()
 
     def stop(self):
         n = self.ros.stop()

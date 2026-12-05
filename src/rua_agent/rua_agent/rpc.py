@@ -19,7 +19,7 @@ KERNEL_ADDR = ("127.0.0.1", int(os.environ.get("RUA_KERNEL_PORT", "6022")))
 # running motion), free (never waits, so a motion can always be stopped) or idle (never waits, and
 # its perceive=True holds only while nothing else runs).
 CALLS = {
-    "observe": "agent free", "objects": "agent free", "reperceive": "agent lock", "segment": "agent lock",
+    "observe": "agent free", "objects": "agent free", "lidar": "agent free", "reperceive": "agent lock", "segment": "agent lock",
     "define_object": "agent lock", "forget_object": "agent lock", "grasps": "agent lock",
     "rgb": "agent lock", "depth": "agent lock", "height_map": "agent lock", "camera": "agent free",
     "view": "agent lock", "annotate": "agent free",
@@ -34,7 +34,7 @@ CALLS = {
 
 
 # What the cell itself answers (cell.py). In a cell an arm's call carries its arm: "orange.plan_pose" is CALLS["plan_pose"] on the orange.
-CELL_CALLS = {"describe": "agent free", "objects": "agent free", "who_reaches": "agent lock", "handover": "agent lock", "reach_map": "agent lock", "stop": "agent free",
+CELL_CALLS = {"describe": "agent free", "objects": "agent free", "lidar": "agent free", "who_reaches": "agent lock", "handover": "agent lock", "reach_map": "agent lock", "stop": "agent free",
               "plan_together": "agent lock", "execute": "agent lock", "view_state": "server idle"}
 
 
